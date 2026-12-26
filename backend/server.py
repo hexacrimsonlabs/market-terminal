@@ -220,6 +220,46 @@ async def orderbook(symbol: str = Query("BTC-USD"), level: int = Query(2)):
             "time": now_iso(),
         })
 
+@app.get("/api/trades")
+async def trades(symbol: str = Query("BTC-USD"), min_size: float = Query(1.0)):
+    """Recent trades above min_size (in base currency). Real data only."""
+    symbol = normalize_crypto(symbol)
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            r = await client.get(f"https://api.exchange.coinbase.com/products/{symbol}/trades", params={"limit": 100})
+            if r.status_code != 200:
+                return JSONResponse(status_code=502, content={
+                    "error": f"upstream {r.status_code}",
+                    "source": "coinbase public",
+                    "time": now_iso(),
+                })
+            raw = r.json()
+            big = []
+            for t in raw:
+                size = float(t.get("size", 0))
+                if size >= min_size:
+                    big.append({
+                        "time": t.get("time"),
+                        "side": t.get("side"),
+                        "price": float(t.get("price", 0)),
+                        "size": size,
+                        "trade_id": t.get("trade_id"),
+                    })
+            return {
+                "symbol": symbol,
+                "min_size": min_size,
+                "trades": big[:30],
+                "count": len(big),
+                "source": "coinbase public REST",
+                "time": now_iso(),
+            }
+    except Exception as e:
+        return JSONResponse(status_code=502, content={
+            "error": str(e),
+            "source": "coinbase",
+            "time": now_iso(),
+        })
+
 if __name__ == "__main__":
     import uvicorn
     print("Starting Market Terminal on http://127.0.0.1:8080")

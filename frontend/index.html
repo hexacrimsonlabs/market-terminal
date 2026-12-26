@@ -3,99 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MARKET TERMINAL // BTC</title>
+  <title>MARKET TERMINAL</title>
   <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #0a0a0a;
-      color: #ffb000;
-      font-family: "Courier New", Courier, monospace;
-      font-size: 13px;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    #cmdline {
-      background: #111;
-      border-bottom: 1px solid #ffb000;
-      padding: 6px 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+    body { background: #0a0a0a; color: #ffb000; font-family: "Courier New", Courier, monospace; font-size: 12px; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    #cmdline { background: #111; border-bottom: 1px solid #ffb000; padding: 5px 8px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     #cmdline label { color: #ffb000; }
-    #ticker-input {
-      background: #000;
-      border: 1px solid #ffb000;
-      color: #ffb000;
-      font-family: inherit;
-      font-size: 14px;
-      padding: 4px 8px;
-      width: 140px;
-      text-transform: uppercase;
-    }
+    #ticker-input { background: #000; border: 1px solid #ffb000; color: #ffb000; font-family: inherit; font-size: 13px; padding: 3px 6px; width: 120px; text-transform: uppercase; }
     #ticker-input:focus { outline: none; box-shadow: 0 0 4px #ffb000; }
-    #status {
-      margin-left: auto;
-      color: #888;
-      font-size: 11px;
-    }
-    #main {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 1fr 280px;
-      grid-template-rows: 1fr;
-      min-height: 0;
-    }
-    #chart-panel {
-      border-right: 1px solid #333;
-      position: relative;
-      min-height: 0;
-    }
-    #chart-container {
-      width: 100%;
-      height: 100%;
-    }
-    #side {
-      display: flex;
-      flex-direction: column;
-      background: #0d0d0d;
-      overflow-y: auto;
-    }
-    .panel {
-      border-bottom: 1px solid #333;
-      padding: 8px;
-    }
-    .panel h3 {
-      color: #ffb000;
-      font-size: 12px;
-      letter-spacing: 1px;
-      margin-bottom: 6px;
-      border-bottom: 1px solid #442;
-      padding-bottom: 2px;
-    }
-    .meta {
-      color: #666;
-      font-size: 10px;
-      margin-top: 4px;
-    }
-    #price-box {
-      font-size: 22px;
-      font-weight: bold;
-    }
-    .up { color: #00ff66; }
-    .down { color: #ff3333; }
-    #footer {
-      background: #111;
-      border-top: 1px solid #ffb000;
-      padding: 3px 10px;
-      font-size: 10px;
-      color: #666;
-      flex-shrink: 0;
-    }
+    #status { margin-left: auto; color: #888; font-size: 11px; }
+    #main { flex: 1; display: grid; grid-template-columns: 1fr 300px; min-height: 0; }
+    #chart-panel { border-right: 1px solid #333; position: relative; min-height: 0; }
+    #chart-container { width: 100%; height: 100%; }
+    #side { display: flex; flex-direction: column; background: #0d0d0d; overflow-y: auto; }
+    .panel { border-bottom: 1px solid #333; padding: 6px 8px; }
+    .panel h3 { color: #ffb000; font-size: 11px; letter-spacing: 1px; margin-bottom: 4px; border-bottom: 1px solid #442; padding-bottom: 2px; }
+    .meta { color: #666; font-size: 10px; margin-top: 2px; }
+    #price-box { font-size: 20px; font-weight: bold; }
+    .up { color: #00ff66; } .down { color: #ff3333; }
+    #footer { background: #111; border-top: 1px solid #ffb000; padding: 2px 8px; font-size: 10px; color: #666; flex-shrink: 0; }
+    #wl-list { width: 100%; border-collapse: collapse; font-size: 11px; }
+    #wl-list td { padding: 2px 3px; }
+    #wl-list .sym { text-align: left; cursor: pointer; }
+    #wl-list .sym:hover { text-decoration: underline; }
+    #wl-add { display: flex; gap: 4px; margin-top: 4px; }
+    #wl-add input { background: #000; border: 1px solid #555; color: #ffb000; font-family: inherit; font-size: 11px; padding: 2px 4px; width: 90px; text-transform: uppercase; }
+    #wl-add button { background: #221; border: 1px solid #ffb000; color: #ffb000; font-family: inherit; font-size: 11px; padding: 2px 6px; cursor: pointer; }
+    .rm { color: #a44; cursor: pointer; font-size: 10px; }
+    #ob-table { width: 100%; border-collapse: collapse; font-size: 10px; }
+    #ob-table td { padding: 1px 3px; }
+    #ob-table .bid { color: #00ff66; text-align: right; }
+    #ob-table .ask { color: #ff3333; text-align: right; }
+    #ob-imbalance { font-size: 11px; margin-top: 3px; }
   </style>
 </head>
 <body>
@@ -104,11 +44,8 @@
     <input id="ticker-input" type="text" value="BTC-USD" placeholder="TICKER" autocomplete="off" spellcheck="false">
     <span id="status">STARTING...</span>
   </div>
-
   <div id="main">
-    <div id="chart-panel">
-      <div id="chart-container"></div>
-    </div>
+    <div id="chart-panel"><div id="chart-container"></div></div>
     <div id="side">
       <div class="panel">
         <h3>LAST PRICE</h3>
@@ -118,176 +55,111 @@
       </div>
       <div class="panel">
         <h3>WATCHLIST</h3>
-        <div class="meta">(next panel)</div>
+        <table id="wl-list"></table>
+        <div id="wl-add">
+          <input id="wl-input" placeholder="ADD TICKER" autocomplete="off">
+          <button id="wl-btn">+</button>
+        </div>
+        <div class="meta" id="wl-src">source + time shown per row</div>
       </div>
       <div class="panel">
         <h3>ORDER BOOK</h3>
-        <div class="meta">(next panel)</div>
+        <div id="ob-imbalance" class="meta">--</div>
+        <table id="ob-table"></table>
+        <div class="meta" id="ob-src">--</div>
       </div>
       <div class="panel">
         <h3>WHALE TRADES</h3>
-        <div class="meta">(next panel)</div>
+        <div class="meta">(next)</div>
       </div>
     </div>
   </div>
-
-  <div id="footer">
-    MARKET TERMINAL · paper only · real data · no keys · source + time shown on every number
-  </div>
-
+  <div id="footer">MARKET TERMINAL · paper only · real data · no keys · source + time on every number</div>
   <script>
     const chartContainer = document.getElementById('chart-container');
     const chart = LightweightCharts.createChart(chartContainer, {
-      layout: {
-        background: { color: '#0a0a0a' },
-        textColor: '#ffb000',
-        fontFamily: '"Courier New", monospace',
-        fontSize: 11,
-      },
-      grid: {
-        vertLines: { color: '#1a1a1a' },
-        horzLines: { color: '#1a1a1a' },
-      },
-      crosshair: {
-        mode: LightweightCharts.CrosshairMode.Normal,
-        vertLine: { color: '#ffb000', labelBackgroundColor: '#332200' },
-        horzLine: { color: '#ffb000', labelBackgroundColor: '#332200' },
-      },
-      rightPriceScale: {
-        borderColor: '#333',
-        scaleMargins: { top: 0.1, bottom: 0.2 },
-      },
-      timeScale: {
-        borderColor: '#333',
-        timeVisible: true,
-        secondsVisible: false,
-      },
+      layout: { background: { color: '#0a0a0a' }, textColor: '#ffb000', fontFamily: '"Courier New", monospace', fontSize: 11 },
+      grid: { vertLines: { color: '#1a1a1a' }, horzLines: { color: '#1a1a1a' } },
+      crosshair: { mode: LightweightCharts.CrosshairMode.Normal, vertLine: { color: '#ffb000', labelBackgroundColor: '#332200' }, horzLine: { color: '#ffb000', labelBackgroundColor: '#332200' } },
+      rightPriceScale: { borderColor: '#333', scaleMargins: { top: 0.1, bottom: 0.2 } },
+      timeScale: { borderColor: '#333', timeVisible: true, secondsVisible: false },
     });
-
-    const candleSeries = chart.addCandlestickSeries({
-      upColor: '#00ff66',
-      downColor: '#ff3333',
-      borderUpColor: '#00ff66',
-      borderDownColor: '#ff3333',
-      wickUpColor: '#00ff66',
-      wickDownColor: '#ff3333',
-    });
-
-    const volumeSeries = chart.addHistogramSeries({
-      color: '#333',
-      priceFormat: { type: 'volume' },
-      priceScaleId: '',
-      scaleMargins: { top: 0.85, bottom: 0 },
-    });
-
-    function resize() {
-      chart.applyOptions({ width: chartContainer.clientWidth, height: chartContainer.clientHeight });
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    let currentSymbol = 'BTC-USD';
-    let pollTimer = null;
-    let lastClose = null;
-
-    function setStatus(msg) {
-      document.getElementById('status').textContent = msg;
-    }
-
+    const candleSeries = chart.addCandlestickSeries({ upColor: '#00ff66', downColor: '#ff3333', borderUpColor: '#00ff66', borderDownColor: '#ff3333', wickUpColor: '#00ff66', wickDownColor: '#ff3333' });
+    const volumeSeries = chart.addHistogramSeries({ color: '#333', priceFormat: { type: 'volume' }, priceScaleId: '', scaleMargins: { top: 0.85, bottom: 0 } });
+    function resize() { chart.applyOptions({ width: chartContainer.clientWidth, height: chartContainer.clientHeight }); }
+    window.addEventListener('resize', resize); resize();
+    let currentSymbol = 'BTC-USD'; let lastClose = null;
+    function setStatus(msg) { document.getElementById('status').textContent = msg; }
     function updatePrice(price, prev) {
-      const el = document.getElementById('price-box');
-      const ch = document.getElementById('change-box');
+      const el = document.getElementById('price-box'); const ch = document.getElementById('change-box');
       el.textContent = Number(price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      if (prev != null && prev > 0) {
-        const pct = ((price - prev) / prev * 100).toFixed(2);
-        ch.textContent = (pct >= 0 ? '+' : '') + pct + '% (vs first candle)';
-        ch.className = 'meta ' + (pct >= 0 ? 'up' : 'down');
-        el.className = pct >= 0 ? 'up' : 'down';
-      }
+      if (prev != null && prev > 0) { const pct = ((price - prev) / prev * 100).toFixed(2); ch.textContent = (pct >= 0 ? '+' : '') + pct + '%'; ch.className = 'meta ' + (pct >= 0 ? 'up' : 'down'); el.className = pct >= 0 ? 'up' : 'down'; }
     }
-
     async function loadCandles(symbol) {
       setStatus('LOADING ' + symbol + '...');
       try {
         const res = await fetch('/api/candles?symbol=' + encodeURIComponent(symbol) + '&granularity=60&limit=400');
         const data = await res.json();
-        if (!res.ok || data.error) {
-          setStatus('SOURCE DOWN: ' + (data.error || data.message || res.status));
-          document.getElementById('price-box').textContent = 'N/A';
-          document.getElementById('price-src').textContent = 'source: ' + (data.source || 'unknown') + ' · ' + (data.time || '');
-          return false;
-        }
-        const candles = data.candles.map(c => ({
-          time: c.time,
-          open: c.open,
-          high: c.high,
-          low: c.low,
-          close: c.close,
-        }));
-        const volumes = data.candles.map(c => ({
-          time: c.time,
-          value: c.volume,
-          color: c.close >= c.open ? 'rgba(0,255,102,0.35)' : 'rgba(255,51,51,0.35)',
-        }));
-        candleSeries.setData(candles);
-        volumeSeries.setData(volumes);
-        chart.timeScale().fitContent();
-
-        if (candles.length) {
-          const first = candles[0].close;
-          const last = candles[candles.length - 1];
-          lastClose = last.close;
-          updatePrice(last.close, first);
-        }
-        document.getElementById('price-src').textContent =
-          'source: ' + data.source + ' · ' + data.time;
-        setStatus('LIVE · ' + data.symbol + ' · ' + data.count + ' bars');
-        return true;
-      } catch (e) {
-        setStatus('NETWORK ERROR: ' + e.message);
-        document.getElementById('price-box').textContent = 'N/A';
-        return false;
-      }
+        if (!res.ok || data.error) { setStatus('SOURCE DOWN: ' + (data.error || data.message || res.status)); document.getElementById('price-box').textContent = 'N/A'; document.getElementById('price-src').textContent = 'source: ' + (data.source || '?') + ' · ' + (data.time || ''); return false; }
+        const candles = data.candles.map(c => ({ time: c.time, open: c.open, high: c.high, low: c.low, close: c.close }));
+        const volumes = data.candles.map(c => ({ time: c.time, value: c.volume, color: c.close >= c.open ? 'rgba(0,255,102,0.35)' : 'rgba(255,51,51,0.35)' }));
+        candleSeries.setData(candles); volumeSeries.setData(volumes); chart.timeScale().fitContent();
+        if (candles.length) { const first = candles[0].close; const last = candles[candles.length - 1]; lastClose = last.close; updatePrice(last.close, first); }
+        document.getElementById('price-src').textContent = 'source: ' + data.source + ' · ' + data.time;
+        setStatus('LIVE · ' + data.symbol + ' · ' + data.count + ' bars'); return true;
+      } catch (e) { setStatus('NETWORK ERROR: ' + e.message); return false; }
     }
-
     async function refreshTicker(symbol) {
+      try { const res = await fetch('/api/ticker?symbol=' + encodeURIComponent(symbol)); const data = await res.json();
+        if (res.ok && data.price) { updatePrice(data.price, lastClose); lastClose = data.price; document.getElementById('price-src').textContent = 'source: ' + data.source + ' · ' + data.time; }
+      } catch (e) {}
+    }
+    let watchlist = JSON.parse(localStorage.getItem('mt_watchlist') || '["BTC-USD","ETH-USD","SOL-USD"]');
+    function saveWatchlist() { localStorage.setItem('mt_watchlist', JSON.stringify(watchlist)); }
+    async function loadWatchlist() {
+      if (!watchlist.length) { document.getElementById('wl-list').innerHTML = '<tr><td class="meta">empty – add a ticker</td></tr>'; return; }
       try {
-        const res = await fetch('/api/ticker?symbol=' + encodeURIComponent(symbol));
-        const data = await res.json();
-        if (res.ok && data.price) {
-          updatePrice(data.price, lastClose);
-          lastClose = data.price;
-          document.getElementById('price-src').textContent =
-            'source: ' + data.source + ' · ' + data.time;
-        }
-      } catch (e) { /* keep last known */ }
+        const res = await fetch('/api/watchlist?symbols=' + encodeURIComponent(watchlist.join(',')));
+        const data = await res.json(); const tbody = document.getElementById('wl-list'); tbody.innerHTML = '';
+        (data.items || []).forEach(item => {
+          const tr = document.createElement('tr');
+          if (item.ok) { tr.innerHTML = '<td class="sym" data-sym="' + item.symbol + '">' + item.symbol + '</td><td class="up">' + Number(item.price).toLocaleString(undefined,{maximumFractionDigits:2}) + '</td><td class="rm" data-rm="' + item.symbol + '">×</td>'; }
+          else { tr.innerHTML = '<td class="sym" data-sym="' + item.symbol + '">' + item.symbol + '</td><td class="down">N/A</td><td class="rm" data-rm="' + item.symbol + '">×</td>'; }
+          tbody.appendChild(tr);
+        });
+        document.getElementById('wl-src').textContent = 'source: coinbase · ' + (data.time || '');
+        tbody.querySelectorAll('.sym').forEach(el => { el.onclick = () => switchSymbol(el.dataset.sym); });
+        tbody.querySelectorAll('.rm').forEach(el => { el.onclick = () => { watchlist = watchlist.filter(s => s !== el.dataset.rm); saveWatchlist(); loadWatchlist(); }; });
+      } catch (e) { document.getElementById('wl-src').textContent = 'watchlist error: ' + e.message; }
     }
-
-    function startPolling(symbol) {
-      if (pollTimer) clearInterval(pollTimer);
-      pollTimer = setInterval(() => {
-        loadCandles(symbol);
-      }, 30000);
-      setInterval(() => refreshTicker(symbol), 8000);
+    document.getElementById('wl-btn').onclick = () => {
+      let s = document.getElementById('wl-input').value.trim().toUpperCase(); if (!s) return;
+      if (s.endsWith('USDT')) s = s.replace('USDT', '-USD'); if (!s.includes('-')) s = s + '-USD';
+      if (!watchlist.includes(s)) { watchlist.push(s); saveWatchlist(); loadWatchlist(); }
+      document.getElementById('wl-input').value = '';
+    };
+    document.getElementById('wl-input').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('wl-btn').click(); });
+    async function loadOrderBook(symbol) {
+      try {
+        const res = await fetch('/api/orderbook?symbol=' + encodeURIComponent(symbol)); const data = await res.json();
+        if (!res.ok || data.error) { document.getElementById('ob-imbalance').textContent = 'SOURCE DOWN'; document.getElementById('ob-table').innerHTML = ''; document.getElementById('ob-src').textContent = (data.source || '') + ' · ' + (data.time || ''); return; }
+        const imb = data.imbalance || 0; const side = imb > 0.05 ? 'BUYERS heavier' : (imb < -0.05 ? 'SELLERS heavier' : 'balanced');
+        document.getElementById('ob-imbalance').innerHTML = '<span class="' + (imb >= 0 ? 'up' : 'down') + '">' + side + ' (' + (imb*100).toFixed(1) + '%)</span>';
+        let html = '<tr><td class="meta">BID</td><td class="meta">SIZE</td><td class="meta">ASK</td><td class="meta">SIZE</td></tr>';
+        const rows = Math.max(data.bids.length, data.asks.length, 8);
+        for (let i = 0; i < rows; i++) { const b = data.bids[i]; const a = data.asks[i]; html += '<tr><td class="bid">' + (b ? b[0].toFixed(2) : '') + '</td><td class="bid">' + (b ? b[1].toFixed(4) : '') + '</td><td class="ask">' + (a ? a[0].toFixed(2) : '') + '</td><td class="ask">' + (a ? a[1].toFixed(4) : '') + '</td></tr>'; }
+        document.getElementById('ob-table').innerHTML = html; document.getElementById('ob-src').textContent = data.source + ' · ' + data.time;
+      } catch (e) { document.getElementById('ob-imbalance').textContent = 'error'; }
     }
-
     async function switchSymbol(raw) {
       let sym = (raw || 'BTC-USD').toUpperCase().trim();
-      if (sym.endsWith('USDT')) sym = sym.replace('USDT', '-USD');
-      if (!sym.includes('-')) sym = sym + '-USD';
-      currentSymbol = sym;
-      document.getElementById('ticker-input').value = currentSymbol;
-      const ok = await loadCandles(currentSymbol);
-      if (ok) startPolling(currentSymbol);
+      if (sym.endsWith('USDT')) sym = sym.replace('USDT', '-USD'); if (!sym.includes('-')) sym = sym + '-USD';
+      currentSymbol = sym; document.getElementById('ticker-input').value = currentSymbol;
+      const ok = await loadCandles(currentSymbol); if (ok) loadOrderBook(currentSymbol);
     }
-
-    document.getElementById('ticker-input').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        switchSymbol(e.target.value);
-      }
-    });
-
-    switchSymbol('BTC-USD');
+    document.getElementById('ticker-input').addEventListener('keydown', e => { if (e.key === 'Enter') switchSymbol(e.target.value); });
+    switchSymbol('BTC-USD'); loadWatchlist();
+    setInterval(() => { refreshTicker(currentSymbol); loadOrderBook(currentSymbol); loadWatchlist(); }, 12000);
   </script>
 </body>
 </html>
